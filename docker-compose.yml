@@ -1,0 +1,118 @@
+
+services:
+  # Base de datos PostgreSQL
+  postgres:
+    image: postgres:15-alpine
+    container_name: sur-blog-db
+    environment:
+      POSTGRES_DB: sur_developers_blog
+      POSTGRES_USER: blog_user
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-blog_password_123}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - blog-network
+    restart: unless-stopped
+
+# Aplicación Spring Boot
+#  app:
+#    build: .
+#    container_name: sur-blog-app
+#    depends_on:
+#      - postgres
+#    ports:
+#      - "8080:8080"
+#    environment:
+#      # Database
+#      DB_USERNAME: blog_user
+#      DB_PASSWORD: ${DB_PASSWORD}
+#
+#      # JWT
+#      JWT_SECRET: ${JWT_SECRET}
+#
+#      # Email
+#      GMAIL_USERNAME: ${GMAIL_USERNAME}
+#      GMAIL_APP_PASSWORD: ${GMAIL_APP_PASSWORD}
+#      EMAIL_FROM: ${EMAIL_FROM}
+#
+#      # Configuraciones específicas
+#      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/sur_developers_blog
+#      BLOG_DOCUMENTS_PATH: /blog-documents
+#
+#      # Profiles
+#      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-prod}
+#    volumes:
+#      - blog_documents:/blog-documents
+#      - app_logs:/app/logs
+#    networks:
+#      - blog-network
+#    restart: unless-stopped
+#    healthcheck:
+#      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+#      interval: 30s
+#      timeout: 10s
+#      retries: 3
+#      start_period: 60s
+
+  # Prometheus para métricas
+#  prometheus:
+#    image: prom/prometheus:latest
+#    container_name: sur-blog-prometheus
+#    ports:
+#      - "9090:9090"
+#    volumes:
+#      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+#      - prometheus_data:/prometheus
+#    command:
+#      - '--config.file=/etc/prometheus/prometheus.yml'
+#      - '--storage.tsdb.path=/prometheus'
+#      - '--web.console.libraries=/etc/prometheus/console_libraries'
+#      - '--web.console.templates=/etc/prometheus/consoles'
+#      - '--web.enable-lifecycle'
+#    networks:
+#      - blog-network
+#    restart: unless-stopped
+#
+#  # Grafana para dashboards
+#  grafana:
+#    image: grafana/grafana:latest
+#    container_name: sur-blog-grafana
+#    ports:
+#      - "3000:3000"
+#    environment:
+#      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}
+#    volumes:
+#      - grafana_data:/var/lib/grafana
+#      - ./monitoring/grafana-datasources.yml:/etc/grafana/provisioning/datasources/datasources.yml
+#    networks:
+#      - blog-network
+#    restart: unless-stopped
+
+  # Nginx como reverse proxy (opcional - descomentado cuando se configure)
+  # nginx:
+  #   image: nginx:alpine
+  #   container_name: sur-blog-nginx
+  #   ports:
+  #     - "80:80"
+  #     - "443:443"
+  #   volumes:
+  #     - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+  #     - ./nginx/ssl:/etc/nginx/ssl
+  #   depends_on:
+  #     - app
+  #   networks:
+  #     - blog-network
+  #   restart: unless-stopped
+
+networks:
+  blog-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  blog_documents:
+  app_logs:
+  prometheus_data:
+  grafana_data:
