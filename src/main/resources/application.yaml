@@ -1,3 +1,50 @@
 spring:
   application:
-    name: sur-developers
+    name: sur-developers-blog
+
+  # Virtual Threads Configuration (Java 21)
+  threads:
+    virtual:
+      enabled: true
+
+  task:
+    execution:
+      pool:
+        virtual-threads: true
+
+  # Database Configuration
+  datasource:
+    url: jdbc:postgresql://localhost:5432/sur_developers_blog
+    username: ${DB_USERNAME:blog_user}
+    password: ${DB_PASSWORD:blog_password_123}
+    driver-class-name: org.postgresql.Driver
+    # HikariCP Configuration for Virtual Threads
+    hikari:
+      connection-timeout: 20000
+      idle-timeout: 300000
+      max-lifetime: 1200000
+      maximum-pool-size: 50
+      minimum-idle: 5
+      pool-name: SurDevelopersHikariCP
+      auto-commit: false
+
+  # JPA Configuration
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+        use_sql_comments: false
+        jdbc:
+          time_zone: UTC
+# Server Configuration
+server:
+  port: 40000
+  servlet:
+    context-path: /sur
+  error:
+    include-message: always
+    include-binding-errors: always
